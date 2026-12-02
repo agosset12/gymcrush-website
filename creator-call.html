@@ -100,18 +100,19 @@
             display: block; width: 100%; height: auto; aspect-ratio: 604 / 1314; background: #111;
             border-radius: 18px; border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border);
         }
-        .cc-video { position: relative; }
-        /* "AI example" label: a solid sticker on each screen, in its empty lower area,
-           so nobody mistakes the demo couple for real people. */
+        /* Sized in container units so it keeps the same spot and size on every screen. */
+        .cc-video { position: relative; container-type: inline-size; }
+        /* "AI example" label, placed exactly as Antoine marked it on the screen
+           (920x2000 reference: x 84-562, y 868-962): a black block over the
+           lower left of the photo card, same spot on the calendar. */
         .cc-disclaimer {
-            position: absolute; left: 7%; right: 7%; bottom: 2%;
-            margin: 0; padding: 6px 8px; border-radius: 10px;
-            background: var(--text); color: #FFF; border: 2px solid #FFF;
-            box-shadow: 0 3px 0 rgba(16, 35, 84, 0.35);
-            text-align: center; font-weight: 700; line-height: 1.25;
-            font-size: clamp(10px, 2.8vw, 13px); pointer-events: none;
+            position: absolute; left: 9.1%; top: 43.4%; width: 52%;
+            margin: 0; padding: 0.4cqw 0.6cqw;
+            background: #000; color: #FFF;
+            font-family: -apple-system, BlinkMacSystemFont, 'Helvetica Neue', Arial, sans-serif;
+            font-weight: 700; font-size: 3.7cqw; line-height: 1.25;
+            text-align: center; white-space: nowrap; pointer-events: none;
         }
-        .cc-disclaimer.on-calendar { bottom: 16%; }
         .cc-shots figcaption { margin-top: 7px; font-size: 0.84rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
         .cc-done { text-align: center; padding: 30px 22px; }
         .cc-done h2 { display: block; font-size: 1.5rem; }
@@ -253,14 +254,14 @@
                     <figure>
                         <div class="cc-video">
                         <video src="media/creator-call/this-week.mp4" poster="media/creator-call/this-week-poster.jpg" width="604" height="1314" autoplay muted loop playsinline aria-label="This week screen: swiping through four gym selfies of Mia and Noah"></video>
-                        <p class="cc-disclaimer">*This is just an AI example, not a real couple*</p>
+                        <p class="cc-disclaimer">*AI example for demo only*<br>*Not a real couple*</p>
                         </div>
                         <figcaption>Your partner and you, a few pictures each</figcaption>
                     </figure>
                     <figure>
                         <div class="cc-video">
                         <img src="media/creator-call/calendar.jpg" alt="GymCrush Memories calendar filled with gym selfies of Mia and Noah" width="604" height="1314" loading="lazy">
-                        <p class="cc-disclaimer on-calendar">*This is just an AI example, not a real couple*</p>
+                        <p class="cc-disclaimer">*AI example for demo only*<br>*Not a real couple*</p>
                         </div>
                         <figcaption>And a calendar that looks full</figcaption>
                     </figure>
