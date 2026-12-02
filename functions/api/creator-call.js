@@ -31,7 +31,35 @@ function json(body, status) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
+// One email to Antoine per submission, through the creator-alerts Worker
+// (service binding CREATOR_ALERTS). Never blocks or fails the save.
+async function sendAlert(env, key, entry, origin) {
+  if (!env.CREATOR_ALERTS) return;
+  const noCall = entry.booking.startsWith('No call');
+  const subject = `Creator form: ${entry.name}${entry.handle ? ' (' + entry.handle + ')' : ''} · ${noCall ? 'no call yet (needs a clean phone)' : 'went to booking'}`;
+  const lines = (entry.answers || []).map(([q, a]) => `${q}: ${a.replace(/\n/g, ', ')}`);
+  const text = [
+    `${entry.name} filled in the creator call form.`,
+    noCall
+      ? 'They have no clean phone to post from, so they were NOT sent to booking. Message them on Sideshift.'
+      : 'They were sent to the booking page. Cal.com emails you separately if they book.',
+    '',
+    `Email: ${entry.email}`,
+    ...lines,
+    '',
+    `Their card: ${origin}/api/creator-call?id=${encodeURIComponent(key)}`,
+    `All creators: ${origin}/api/creator-call`,
+  ].join('\n');
+  try {
+    await env.CREATOR_ALERTS.fetch('https://creator-alerts/', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ subject, text }),
+    });
+  } catch { /* an alert failure must never lose a submission */ }
+}
+
+export async function onRequestPost({ request, env, waitUntil }) {
   if (!env.CREATOR_CALLS) return json({ ok: false, error: 'storage not configured' }, 503);
 
   const type = request.headers.get('Content-Type') || '';
@@ -73,6 +101,8 @@ export async function onRequestPost({ request, env }) {
   const rev = String(9999999999999 - now.getTime()).padStart(13, '0');
   const key = `${rev}-${crypto.randomUUID().slice(0, 8)}`;
   await env.CREATOR_CALLS.put(key, JSON.stringify(entry));
+  const alert = sendAlert(env, key, entry, new URL(request.url).origin);
+  if (waitUntil) waitUntil(alert); else await alert;
   return json({ ok: true, id: key }, 200);
 }
 
