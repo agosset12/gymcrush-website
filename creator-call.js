@@ -1,8 +1,8 @@
 // Creator call form (creator-call.html).
 // On submit the answers are POSTed to /api/creator-call (functions/api/creator-call.js,
 // stored in Cloudflare KV). Then, unless the creator has no clean phone to post
-// from, they go to the Cal.com booking page with the answers prefilled (name,
-// email, notes), so the answers also land in the calendar invite.
+// from, they go to the Cal.com booking page with only their name and email
+// filled in, plus a hidden field linking to their answers for Antoine.
 // The site CSP has form-action 'none', so the form must never submit natively.
 
 // Antoine's Cal.com 15-minute event (Creator calls schedule: Mon-Fri 16:00-21:00 Paris).
@@ -131,25 +131,33 @@ var BOOKING_URL = 'https://cal.com/antoine-gymcrush/creator-call';
         }
     }
 
-    function notes() {
-        var others = val('others') === 'Yes' ? 'Yes: ' + val('others-which') : 'No';
+    // Every answer as [question, answer], in form order. This is what the
+    // answers page shows; notes() flattens it only as a booking fallback.
+    function answers() {
         var videos = [val('video')];
         for (var k = 2; k <= MAX_EXTRA + 1; k++) { if (val('video' + k)) videos.push(val('video' + k)); }
-        return [
-            'Handle: ' + val('handle'),
-            'Videos: ' + videos.join(' , '),
-            'First video: ' + val('format'),
-            'Ideas: ' + (val('ideas') || '-'),
-            'Dislikes making: ' + (val('nogo') || '-'),
-            'iPhone: ' + val('iphone'),
-            'Partner: ' + val('partner'),
-            'Phone accounts: TikTok ' + val('tiktok-accounts') + ', Instagram ' + val('ig-accounts') +
-                (phoneCrowded() ? ' | Borrow another iPhone: ' + val('borrow') +
-                    (val('borrow') === 'No' ? ' | Get a cheaper iPhone: ' + val('buy') : '') : ''),
-            'Videos a week: ' + val('perweek') + ' | Start: ' + val('start'),
-            'Other apps now: ' + others,
-            'Ticked: 18+ and in the US, new accounts, pay rule'
-        ].join('\n');
+        var list = [
+            ['Sideshift / handle', val('handle')],
+            ['Videos', videos.join('\n')],
+            ['First video', val('format')],
+            ['Content ideas', val('ideas') || '-'],
+            ['Styles they dislike', val('nogo') || '-'],
+            ['iPhone', val('iphone')],
+            ['Partner / friend pics', val('partner')],
+            ['Videos a week', val('perweek')],
+            ['Can start', val('start')],
+            ['Other apps now', val('others') === 'Yes' ? 'Yes: ' + val('others-which') : 'No'],
+            ['TikTok accounts on phone', val('tiktok-accounts')],
+            ['Instagram accounts on phone', val('ig-accounts')]
+        ];
+        if (phoneCrowded()) list.push(['Can borrow another iPhone', val('borrow')]);
+        if (phoneCrowded() && val('borrow') === 'No') list.push(['Would get a cheaper iPhone', val('buy')]);
+        list.push(['Ticked', '18+ and in the US, new accounts, pay rule']);
+        return list;
+    }
+
+    function notes() {
+        return answers().map(function (p) { return p[0] + ': ' + p[1].replace(/\n/g, ' , '); }).join('\n');
     }
 
     form.addEventListener('input', function (e) {
@@ -185,7 +193,7 @@ var BOOKING_URL = 'https://cal.com/antoine-gymcrush/creator-call';
         var payload = {
             name: val('name'), email: val('email'), handle: val('handle'),
             booking: sendOnly ? 'No call: needs a clean phone first' : 'Sent to booking',
-            notes: notes(),
+            answers: answers(),
             website: form.elements.website ? form.elements.website.value : ''
         };
         btn.disabled = true;
@@ -197,11 +205,17 @@ var BOOKING_URL = 'https://cal.com/antoine-gymcrush/creator-call';
             keepalive: true
         }).then(function (r) {
             if (!r.ok) throw new Error('HTTP ' + r.status);
-            return true;
-        }).catch(function () { return false; }).then(function (saved) {
+            return r.json();
+        }).catch(function () { return null; }).then(function (saved) {
             if (!sendOnly) {
-                // The answers also travel in the booking, so a failed save never blocks booking.
-                var params = new URLSearchParams({ name: val('name'), email: val('email'), notes: notes() });
+                var params = new URLSearchParams({ name: val('name'), email: val('email') });
+                if (saved && saved.id) {
+                    // Hidden Cal.com field: a link to this creator's answers, for Antoine only.
+                    params.set('answers', location.origin + '/api/creator-call?id=' + encodeURIComponent(saved.id));
+                } else {
+                    // The save failed: carry the answers in the booking so nothing is lost.
+                    params.set('notes', notes());
+                }
                 window.location.href = BOOKING_URL + '?' + params.toString();
                 return;
             }

@@ -3,8 +3,9 @@
 // POST  saves one answer set from creator-call.html into the CREATOR_CALLS KV
 //       namespace. Every submission is kept, including creators who are sent to
 //       booking but never book, and creators told "no call yet" (no clean phone).
-// GET   lists the saved answers as a plain page for Antoine. Protected by HTTP
-//       Basic auth: any username, password = the ADMIN_TOKEN secret.
+// GET   shows the saved answers for Antoine, one card per creator, newest first;
+//       ?id=<key> shows one creator (the link carried by their Cal.com booking).
+//       Protected by HTTP Basic auth: any username, password = the ADMIN_TOKEN secret.
 //
 // Setup (Cloudflare dashboard, once): create a KV namespace, bind it to this
 // Pages project as CREATOR_CALLS, and add an encrypted variable ADMIN_TOKEN.
@@ -12,7 +13,9 @@
 // Responses from Functions don't get the site's _headers, so they set their own.
 
 const MAX_BODY = 12000;
-const LIMITS = { name: 200, email: 200, handle: 200, booking: 100, notes: 6000 };
+const LIMITS = { name: 200, email: 200, handle: 200, booking: 100 };
+const MAX_ANSWERS = 30;
+const MAX_ANSWER_LEN = 1200;
 
 const BASE_HEADERS = {
   'Cache-Control': 'no-store',
@@ -52,6 +55,16 @@ export async function onRequestPost({ request, env }) {
   }
   if (!entry.name || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(entry.email)) return json({ ok: false }, 400);
 
+  // Answers arrive as [question, answer] pairs, in form order.
+  if (!Array.isArray(data.answers) || data.answers.length > MAX_ANSWERS) return json({ ok: false }, 400);
+  entry.answers = [];
+  for (const pair of data.answers) {
+    if (!Array.isArray(pair) || pair.length !== 2) return json({ ok: false }, 400);
+    const [q, a] = pair.map((v) => (typeof v === 'string' ? v.trim() : ''));
+    if (!q || q.length > 100 || a.length > MAX_ANSWER_LEN) return json({ ok: false }, 400);
+    entry.answers.push([q, a]);
+  }
+
   const now = new Date();
   entry.submitted_at = now.toISOString();
   entry.country = (request.cf && request.cf.country) || '';
@@ -60,7 +73,7 @@ export async function onRequestPost({ request, env }) {
   const rev = String(9999999999999 - now.getTime()).padStart(13, '0');
   const key = `${rev}-${crypto.randomUUID().slice(0, 8)}`;
   await env.CREATOR_CALLS.put(key, JSON.stringify(entry));
-  return json({ ok: true }, 200);
+  return json({ ok: true, id: key }, 200);
 }
 
 function authorized(request, env) {
@@ -79,6 +92,43 @@ function authorized(request, env) {
 }
 
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// Escape first, then turn plain http(s) links into clickable ones.
+const linkify = (s) => esc(s).replace(/https?:\/\/[^\s<]+/g, (u) => `<a href="${u}" target="_blank" rel="noopener noreferrer">${u}</a>`).replace(/\n/g, '<br>');
+
+function card(key, e, single) {
+  const when = new Date(e.submitted_at).toLocaleString('en-GB', { timeZone: 'Europe/Paris', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
+  const noCall = (e.booking || '').startsWith('No call');
+  // Older entries stored one notes string instead of pairs.
+  const rows = Array.isArray(e.answers)
+    ? e.answers.map(([q, a]) => `<dt>${esc(q)}</dt><dd>${linkify(a)}</dd>`).join('')
+    : `<dt>Answers</dt><dd>${linkify(e.notes || '')}</dd>`;
+  const title = single ? esc(e.name) : `<a href="?id=${encodeURIComponent(key)}">${esc(e.name)}</a>`;
+  return `<article>
+    <header>
+      <div><h2>${title}</h2><p class="meta">${esc(e.handle)} · <a href="mailto:${esc(e.email)}">${esc(e.email)}</a></p></div>
+      <div class="side"><span class="pill ${noCall ? 'no' : 'yes'}">${noCall ? 'No call yet: needs a clean phone' : 'Sent to booking'}</span><p class="meta">${esc(when)} Paris${e.country ? ' · ' + esc(e.country) : ''}</p></div>
+    </header>
+    <dl>${rows}</dl>
+  </article>`;
+}
+
+function page(title, body) {
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>${esc(title)}</title>
+<style>
+body{font:15px/1.5 -apple-system,BlinkMacSystemFont,sans-serif;background:#FFF8EF;color:#102354;max-width:820px;margin:0 auto;padding:28px 18px 60px}
+h1{font-size:26px;margin:0 0 4px}.sub{color:#8F8178;margin:0 0 18px}.sub a{color:#D94F5F}
+article{background:#FFFCF7;border:2px solid #EFDCCB;border-radius:18px;box-shadow:0 3px 0 #EFDCCB;padding:16px 18px;margin:16px 0}
+header{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;border-bottom:1px dashed #EFDCCB;padding-bottom:10px;margin-bottom:10px}
+h2{margin:0;font-size:19px}h2 a{color:#102354;text-decoration:none}h2 a:hover{text-decoration:underline}
+.meta{margin:2px 0 0;color:#8F8178;font-size:13px}.meta a{color:#4A5470}.side{text-align:right}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 10px;border-radius:999px}
+.pill.yes{background:#E3F5EF;color:#2E7D68}.pill.no{background:#FFF1F2;color:#D94F5F}
+dl{display:grid;grid-template-columns:minmax(140px,210px) 1fr;gap:6px 14px;margin:0}
+dt{color:#8F8178;font-size:13px;padding-top:1px}dd{margin:0;color:#102354;word-break:break-word}dd a{color:#D94F5F}
+@media(max-width:560px){dl{grid-template-columns:1fr}dd{margin-bottom:6px}.side{text-align:left}}
+</style></head><body>${body}</body></html>`;
+}
 
 export async function onRequestGet({ request, env }) {
   if (!authorized(request, env)) {
@@ -89,22 +139,19 @@ export async function onRequestGet({ request, env }) {
   }
   if (!env.CREATOR_CALLS) return new Response('Storage not configured.', { status: 503, headers: BASE_HEADERS });
 
-  const list = await env.CREATOR_CALLS.list({ limit: 200 });
-  const entries = await Promise.all(list.keys.map((k) => env.CREATOR_CALLS.get(k.name, 'json')));
-  const rows = entries.filter(Boolean).map((e) => `
-    <article>
-      <h2>${esc(e.name)} <small>${esc(e.handle)}</small></h2>
-      <p class="meta">${esc(e.email)} · ${esc(e.submitted_at.replace('T', ' ').slice(0, 16))} UTC · ${esc(e.country)} · <b>${esc(e.booking)}</b></p>
-      <pre>${esc(e.notes)}</pre>
-    </article>`).join('');
-
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Creator answers</title>
-<style>body{font:15px/1.5 -apple-system,sans-serif;background:#FFF8EF;color:#102354;max-width:760px;margin:0 auto;padding:24px}
-article{background:#fff;border:2px solid #EFDCCB;border-radius:16px;padding:14px 16px;margin:14px 0}
-h2{margin:0;font-size:18px}small{color:#8F8178;font-weight:400}.meta{margin:4px 0 8px;color:#4A5470;font-size:13px}
-pre{white-space:pre-wrap;font:inherit;margin:0;color:#4A5470}</style></head>
-<body><h1>Creator answers (${entries.length})</h1>${rows || '<p>No answers yet.</p>'}</body></html>`;
+  const id = new URL(request.url).searchParams.get('id');
+  let html;
+  if (id) {
+    const e = await env.CREATOR_CALLS.get(id, 'json');
+    html = page(e ? e.name : 'Not found', e
+      ? `<p class="sub"><a href="/api/creator-call">← All creators</a></p>${card(id, e, true)}`
+      : '<h1>Not found</h1><p class="sub"><a href="/api/creator-call">← All creators</a></p>');
+  } else {
+    const list = await env.CREATOR_CALLS.list({ limit: 200 });
+    const entries = await Promise.all(list.keys.map(async (k) => [k.name, await env.CREATOR_CALLS.get(k.name, 'json')]));
+    const cards = entries.filter(([, e]) => e).map(([k, e]) => card(k, e, false)).join('');
+    html = page('Creator answers', `<h1>Creator answers</h1><p class="sub">${entries.length} so far, newest first. Click a name for a link to that creator alone.</p>${cards || '<p>No answers yet.</p>'}`);
+  }
 
   return new Response(html, {
     headers: {
