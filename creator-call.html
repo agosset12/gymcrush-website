@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Before our call — GymCrush creators</title>
+    <meta name="description" content="A few quick questions before your 15-minute call about the GymCrush creator campaign.">
+    <!-- Only creators who replied to a Sideshift invite get this link. Keep it out of search. -->
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" href="favicon.ico" sizes="48x48">
+    <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+    <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        .cc { max-width: 620px; margin: 0 auto; padding: 28px 20px 64px; }
+        .cc-eyebrow { font-size: 0.78rem; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--primary-dark); }
+        .cc h1 { font-family: var(--display); font-weight: 900; font-size: clamp(2rem, 7vw, 2.7rem); line-height: 1.08; margin: 8px 0 14px; color: var(--text); }
+        .cc-intro { color: var(--text-body); font-size: 1.02rem; line-height: 1.65; }
+        .cc-sign { margin-top: 10px; color: var(--text-muted); font-size: 0.92rem; }
+
+        .cc-card {
+            background: var(--surface);
+            border: 2px solid var(--border);
+            border-radius: 22px;
+            box-shadow: 0 4px 0 var(--border), var(--shadow-sm);
+            padding: 20px 18px 22px;
+            margin-top: 22px;
+        }
+        .cc-card h2 { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 900; font-size: 1.22rem; line-height: 1.2; margin-bottom: 4px; }
+        .cc-num {
+            flex: none; width: 28px; height: 28px; border-radius: 50%;
+            display: grid; place-items: center;
+            background: var(--primary); color: #FFF; font-size: 0.9rem; font-family: var(--font); font-weight: 700;
+            box-shadow: 0 2px 0 var(--primary-dark);
+        }
+        .cc-help { color: var(--text-muted); font-size: 0.9rem; line-height: 1.5; margin-top: 2px; }
+        /* Help text under chips or a box needs air, or it reads as part of the last button. */
+        .cc-chips + .cc-help, input + .cc-help, textarea + .cc-help { margin-top: 12px; }
+        .cc-example { margin-top: 16px; font-weight: 700; font-size: 0.95rem; color: var(--text); }
+        .cc-text strong { color: var(--text); }
+        .cc-text u { text-decoration-color: var(--primary); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+
+        .cc-field { margin-top: 16px; }
+        .cc-field > label, .cc-legend { display: block; font-weight: 600; font-size: 0.98rem; line-height: 1.4; color: var(--text); margin-bottom: 7px; }
+        .cc-opt { font-weight: 400; color: var(--text-muted); }
+        .cc input[type="text"], .cc input[type="email"], .cc input[type="url"], .cc textarea {
+            width: 100%; font: inherit; font-size: 1rem; color: var(--text); line-height: 1.4;
+            background: #FFF; border: 2px solid var(--border); border-radius: 14px; padding: 12px 14px;
+            -webkit-appearance: none; appearance: none;
+        }
+        .cc textarea { min-height: 92px; resize: vertical; }
+        .cc input:focus, .cc textarea:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 4px rgba(246, 111, 125, 0.16); }
+        fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+
+        /* Sticker chips: the radio itself is hidden, the label is the button. */
+        .cc-chips { display: flex; flex-direction: column; gap: 9px; }
+        .cc-chips.row { flex-direction: row; flex-wrap: wrap; }
+        .cc-chip { position: relative; }
+        .cc-chip input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+        .cc-chip span {
+            display: flex; align-items: center; gap: 10px; min-height: 48px;
+            padding: 11px 15px; border: 2px solid var(--border); border-radius: 14px; background: #FFF;
+            font-size: 0.98rem; line-height: 1.35; color: var(--text); cursor: pointer;
+            box-shadow: 0 3px 0 var(--border); transition: transform .08s, box-shadow .08s, border-color .12s, background .12s;
+        }
+        .cc-chip span::before {
+            content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%;
+            border: 2px solid var(--border); background: #FFF;
+        }
+        .cc-chip input:checked + span { border-color: var(--primary); background: #FFF1F2; box-shadow: 0 3px 0 var(--primary); }
+        .cc-chip input:checked + span::before { border-color: var(--primary); background: var(--primary); box-shadow: inset 0 0 0 3px #FFF; }
+        .cc-chip input:focus-visible + span { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .cc-chip input:active + span { transform: translateY(2px); box-shadow: 0 1px 0 var(--border); }
+        .cc-chip small { color: var(--text-muted); font-size: 0.86rem; }
+        .cc-chip-link { margin-left: auto; font-size: 0.86rem; font-weight: 600; color: var(--primary-dark); position: relative; z-index: 1; white-space: nowrap; }
+
+        .cc-field > label.cc-check { display: flex; margin: 0; font-weight: 400; }
+        .cc-add {
+            display: inline-flex; align-items: center; gap: 10px; margin-top: 14px;
+            font: inherit; font-size: 0.95rem; font-weight: 600; color: var(--text);
+            background: none; border: 0; padding: 4px 0; cursor: pointer;
+        }
+        .cc-plus {
+            width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
+            background: #FFF; border: 2px solid var(--primary); color: var(--primary);
+            font-size: 1.3rem; font-weight: 700; line-height: 1; box-shadow: 0 2px 0 var(--primary);
+            transition: transform .08s, box-shadow .08s;
+        }
+        .cc-add:active .cc-plus { transform: translateY(2px); box-shadow: 0 0 0 var(--primary); }
+        .cc-add:focus-visible { outline: 3px solid var(--primary); outline-offset: 3px; border-radius: 10px; }
+        .cc-extra { display: flex; gap: 8px; align-items: center; }
+        .cc-remove {
+            flex: none; width: 36px; height: 36px; border-radius: 50%; border: 2px solid var(--border); background: #FFF;
+            color: var(--text-muted); font: inherit; font-size: 1.2rem; line-height: 1; cursor: pointer;
+        }
+        .cc-text { color: var(--text-body); font-size: 0.97rem; line-height: 1.6; margin-top: 8px; }
+        .cc-shots { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 8px; }
+        .cc-shots figure { margin: 0; }
+        .cc-shots img, .cc-shots video {
+            display: block; width: 100%; height: auto; aspect-ratio: 604 / 1314; background: #111;
+            border-radius: 18px; border: 2px solid var(--border); box-shadow: 0 3px 0 var(--border);
+        }
+        .cc-video { position: relative; }
+        /* "AI example" label: a solid sticker on each screen, in its empty lower area,
+           so nobody mistakes the demo couple for real people. */
+        .cc-disclaimer {
+            position: absolute; left: 7%; right: 7%; bottom: 2%;
+            margin: 0; padding: 6px 8px; border-radius: 10px;
+            background: var(--text); color: #FFF; border: 2px solid #FFF;
+            box-shadow: 0 3px 0 rgba(16, 35, 84, 0.35);
+            text-align: center; font-weight: 700; line-height: 1.25;
+            font-size: clamp(10px, 2.8vw, 13px); pointer-events: none;
+        }
+        .cc-disclaimer.on-calendar { bottom: 16%; }
+        .cc-shots figcaption { margin-top: 7px; font-size: 0.84rem; line-height: 1.4; color: var(--text-muted); text-align: center; }
+        .cc-done { text-align: center; padding: 30px 22px; }
+        .cc-done h2 { display: block; font-size: 1.5rem; }
+        .cc-tick-note { margin: 0 0 12px 36px; }
+        .cc-check { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; border-top: 1px dashed var(--border); cursor: pointer; }
+        .cc-check:first-child { border-top: 0; }
+        .cc-check input {
+            flex: none; width: 24px; height: 24px; margin-top: 1px; cursor: pointer;
+            -webkit-appearance: none; appearance: none; border: 2px solid var(--border); border-radius: 8px; background: #FFF;
+            box-shadow: 0 2px 0 var(--border); display: grid; place-items: center;
+        }
+        .cc-check input::after { content: ""; width: 6px; height: 11px; border: solid #FFF; border-width: 0 3px 3px 0; transform: rotate(45deg) translate(-1px, -1px); opacity: 0; }
+        .cc-check input:checked { background: var(--primary); border-color: var(--primary); box-shadow: 0 2px 0 var(--primary-dark); }
+        .cc-check input:checked::after { opacity: 1; }
+        .cc-check input:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+        .cc-check span { font-size: 0.97rem; line-height: 1.5; color: var(--text-body); }
+        .cc-check strong { color: var(--text); }
+
+        .cc-pay { margin-top: 10px; background: var(--surface-soft); border-radius: 14px; padding: 12px 14px; font-size: 0.92rem; color: var(--text-body); line-height: 1.55; }
+        .cc-pay table { width: 100%; min-width: 0; border-collapse: collapse; margin-top: 8px; font-size: 0.88rem; }
+        .cc-pay td { padding: 3px 0; border: 0; }
+        .cc-pay td:last-child { text-align: right; font-weight: 600; color: var(--text); }
+
+        .cc-note { margin-top: 10px; padding: 11px 14px; border-radius: 12px; background: #FFF6DE; color: #6B5320; font-size: 0.92rem; line-height: 1.5; }
+        .cc-stop { background: #FFF1F2; color: var(--primary-dark); }
+        .cc-error { display: none; margin-top: 8px; color: var(--primary-dark); font-size: 0.88rem; font-weight: 500; }
+        .cc-invalid .cc-error { display: block; }
+        .cc-invalid input[type="text"], .cc-invalid input[type="email"], .cc-invalid input[type="url"], .cc-invalid textarea { border-color: var(--primary); }
+        [hidden] { display: none !important; }
+
+        .cc-submit { margin-top: 28px; text-align: center; }
+        .cc-btn {
+            width: 100%; font: inherit; font-family: var(--display); font-weight: 900; font-size: 1.15rem;
+            color: #FFF; background: var(--primary); border: 0; border-radius: 18px; padding: 17px 20px; cursor: pointer;
+            box-shadow: 0 5px 0 var(--primary-dark), var(--shadow-md); transition: transform .08s, box-shadow .08s;
+        }
+        .cc-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--primary-dark); }
+        .cc-btn:disabled { background: #E6D7CB; box-shadow: 0 5px 0 #D4C3B5; cursor: not-allowed; transform: none; }
+        .cc-fine { margin-top: 14px; font-size: 0.84rem; line-height: 1.5; color: var(--text-muted); }
+        .cc-fine a { color: var(--text-muted); }
+    </style>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header>
+        <a href="index.html" class="brand-link">
+            <img src="assets/icon.webp" alt="" width="34" height="34">
+            <span>GymCrush</span>
+        </a>
+    </header>
+
+    <main class="cc" id="main">
+        <p class="cc-eyebrow">GymCrush creators</p>
+        <h1>Before our call</h1>
+        <p class="cc-intro">Thanks for replying! Before we hop on a quick 15min call, I just have a few questions. It takes 2 minutes and you don't have to film anything. At the end you pick what time works for you!</p>
+        <p class="cc-sign">Antoine, founder of GymCrush</p>
+
+        <form id="cc-form" novalidate>
+            <!-- Honeypot: hidden from people, bots fill it in. -->
+            <div class="sr-only" aria-hidden="true"><label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+            <section class="cc-card" aria-labelledby="s1">
+                <h2 id="s1"><span class="cc-num">1</span>About you</h2>
+                <div class="cc-field" data-req>
+                    <label for="name">Your name</label>
+                    <input type="text" id="name" name="name" autocomplete="name" required>
+                    <p class="cc-error">Add your name.</p>
+                </div>
+                <div class="cc-field" data-req>
+                    <label for="email">Email <span class="cc-opt">(only for the call invite)</span></label>
+                    <input type="email" id="email" name="email" autocomplete="email" inputmode="email" required>
+                    <p class="cc-error">Add an email I can send the invite to.</p>
+                </div>
+                <div class="cc-field" data-req>
+                    <label for="handle">Your Sideshift name or TikTok / Instagram handle</label>
+                    <input type="text" id="handle" name="handle" autocapitalize="off" placeholder="@yourname" required>
+                    <p class="cc-error">Add this so I can match you to your Sideshift profile.</p>
+                </div>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s2">
+                <h2 id="s2"><span class="cc-num">2</span>A video of you</h2>
+                <div class="cc-field" data-req>
+                    <label for="video">Share a link to one video where you talk to the camera</label>
+                    <input type="url" id="video" name="video" inputmode="url" autocapitalize="off" placeholder="https://www.tiktok.com/@…" required>
+                    <p class="cc-help">Any video works, even a personal one. Just make sure I can open it.</p>
+                    <p class="cc-error">Paste a full link, starting with https://</p>
+                </div>
+                <div id="more-videos"></div>
+                <button type="button" class="cc-add" id="add-video"><span class="cc-plus" aria-hidden="true">+</span>Add another video <span class="cc-opt">(optional)</span></button>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s3">
+                <h2 id="s3"><span class="cc-num">3</span>Your videos</h2>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">Which of these would you like to make first?</legend>
+                    <div class="cc-chips">
+                        <label class="cc-chip"><input type="radio" name="format" value="Quick clips, no talking (@andylovesyapping)" required><span>Quick clips, no talking<a class="cc-chip-link" href="https://www.tiktok.com/@andylovesyapping/video/7636903244853284109" target="_blank" rel="noopener">Watch ↗</a></span></label>
+                        <label class="cc-chip"><input type="radio" name="format" value="Lazy in bed, then the app (@rohityapsalot)"><span>Lazy in bed, then the app<a class="cc-chip-link" href="https://www.instagram.com/reels/DYVPkgazh18/" target="_blank" rel="noopener">Watch ↗</a></span></label>
+                        <label class="cc-chip"><input type="radio" name="format" value="Talking to camera (@biancaisonline_)"><span>Talking to camera<a class="cc-chip-link" href="https://www.tiktok.com/@biancaisonline_/video/7554218560004885768" target="_blank" rel="noopener">Watch ↗</a></span></label>
+                        <label class="cc-chip"><input type="radio" name="format" value="Something else"><span>Something else</span></label>
+                    </div>
+                    <p class="cc-error">Pick one. You can change your mind later.</p>
+                </fieldset>
+                <div class="cc-field">
+                    <label for="ideas">Do you have any content ideas or angles you'd want to try for this app? <span class="cc-opt">(optional)</span></label>
+                    <textarea id="ideas" name="ideas" maxlength="500" placeholder="A trend, a format, a story from your own life…"></textarea>
+                </div>
+                <div class="cc-field">
+                    <label for="nogo">Is there any specific style of video you DISLIKE doing? <span class="cc-opt">(optional)</span></label>
+                    <textarea id="nogo" name="nogo" maxlength="300" placeholder="For example: filming at the gym, talking to a camera, 3s clip walking…"></textarea>
+                </div>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s4">
+                <h2 id="s4"><span class="cc-num">4</span>Your phone</h2>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">Do you film on an iPhone?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="iphone" value="Yes" required><span>Yes</span></label>
+                        <label class="cc-chip"><input type="radio" name="iphone" value="No"><span>No</span></label>
+                    </div>
+                    <p class="cc-help">GymCrush is iOS only for now.</p>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <p class="cc-note cc-stop" id="no-iphone" hidden>Thanks for being honest! GymCrush only runs on iPhone for now and every video needs the app on screen, so I can't bring you on yet. I'll reach out on Sideshift if that changes.</p>
+            </section>
+
+            <!-- Everything below is hidden when the creator has no iPhone. -->
+            <div id="after-iphone">
+
+            <section class="cc-card" aria-labelledby="s5">
+                <h2 id="s5"><span class="cc-num">5</span>Your partner</h2>
+                <p class="cc-text">GymCrush is an app for <strong>couples and duos</strong>.</p>
+                <p class="cc-text">The calendar in the app looks empty if it's only pictures of you, so ideally I need my creators to have <strong>a friend or partner</strong> who's willing to send <strong><u>3 to 5 pictures</u></strong> just for the demo. Here's what it looks like and why I need it:</p>
+                <p class="cc-example">Example:</p>
+                <div class="cc-shots">
+                    <figure>
+                        <div class="cc-video">
+                        <video src="media/creator-call/this-week.mp4" poster="media/creator-call/this-week-poster.jpg" width="604" height="1314" autoplay muted loop playsinline aria-label="This week screen: swiping through four gym selfies of Mia and Noah"></video>
+                        <p class="cc-disclaimer">*This is just an AI example, not a real couple*</p>
+                        </div>
+                        <figcaption>Your partner and you, a few pictures each</figcaption>
+                    </figure>
+                    <figure>
+                        <div class="cc-video">
+                        <img src="media/creator-call/calendar.jpg" alt="GymCrush Memories calendar filled with gym selfies of Mia and Noah" width="604" height="1314" loading="lazy">
+                        <p class="cc-disclaimer on-calendar">*This is just an AI example, not a real couple*</p>
+                        </div>
+                        <figcaption>And a calendar that looks full</figcaption>
+                    </figure>
+                </div>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">Are you in a relationship, and would your partner be okay appearing now and then?</legend>
+                    <div class="cc-chips">
+                        <label class="cc-chip"><input type="radio" name="partner" value="In a relationship, partner happy to appear" required><span>Yes, and they're happy to appear!</span></label>
+                        <label class="cc-chip"><input type="radio" name="partner" value="In a relationship, partner's pictures must NOT appear"><span>Yes, but they DO NOT want their pictures to appear in a video</span></label>
+                        <label class="cc-chip"><input type="radio" name="partner" value="Single, a friend can send pics"><span>I'm single and I can find a friend to send me a few pics for the demo</span></label>
+                        <label class="cc-chip"><input type="radio" name="partner" value="Single, nobody to send pics"><span>I'm single and I DO NOT have anyone to send me a few pics for the demo</span></label>
+                        <label class="cc-chip"><input type="radio" name="partner" value="Prefers not to say"><span>I'd rather not share this</span></label>
+                    </div>
+                    <p class="cc-help">Any answer is fine! Sorry in advance if this feels a bit intrusive, I just need to ask for a couples app :(</p>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s6">
+                <h2 id="s6"><span class="cc-num">6</span>Your time</h2>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">How many GymCrush videos could you make each week?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="perweek" value="5 to 7" required><span>5 to 7</span></label>
+                        <label class="cc-chip"><input type="radio" name="perweek" value="8 to 14"><span>8 to 14</span></label>
+                        <label class="cc-chip"><input type="radio" name="perweek" value="Fewer than 5"><span>Fewer than 5</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <p class="cc-note" id="low-volume" hidden>The campaign asks for at least 5 videos a week, about one a day. If that's hard right now, tell me on the call and we'll see what works.</p>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">When could you start?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="start" value="This week" required><span>This week</span></label>
+                        <label class="cc-chip"><input type="radio" name="start" value="Next week"><span>Next week</span></label>
+                        <label class="cc-chip"><input type="radio" name="start" value="In 2 to 4 weeks"><span>In 2 to 4 weeks</span></label>
+                        <label class="cc-chip"><input type="radio" name="start" value="Later"><span>Later</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s7">
+                <h2 id="s7"><span class="cc-num">7</span>Other campaigns</h2>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">Are you making videos for another app right now?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="others" value="No" required><span>No</span></label>
+                        <label class="cc-chip"><input type="radio" name="others" value="Yes"><span>Yes</span></label>
+                    </div>
+                    <p class="cc-help">That's totally fine, I just want to know. The only thing I can't share you with is another couples fitness app.</p>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <div class="cc-field" id="others-which-wrap" data-req hidden>
+                    <label for="others-which">Which ones?</label>
+                    <input type="text" id="others-which" name="others-which">
+                    <p class="cc-error">List the apps, even roughly.</p>
+                </div>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s8">
+                <h2 id="s8"><span class="cc-num">8</span>Your posting phone</h2>
+                <p class="cc-help">If a phone has too many accounts on it, there's a high chance the platform flags it for farming views, and the videos stop getting shown.</p>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">How many TikTok accounts are currently on the iPhone you would create the new account on?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="tiktok-accounts" value="0" required><span>0</span></label>
+                        <label class="cc-chip"><input type="radio" name="tiktok-accounts" value="1"><span>1</span></label>
+                        <label class="cc-chip"><input type="radio" name="tiktok-accounts" value="2"><span>2</span></label>
+                        <label class="cc-chip"><input type="radio" name="tiktok-accounts" value="3"><span>3</span></label>
+                        <label class="cc-chip"><input type="radio" name="tiktok-accounts" value="More than 3"><span>More than 3</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <fieldset class="cc-field" data-req>
+                    <legend class="cc-legend">How many Instagram accounts are currently on that iPhone?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="ig-accounts" value="0" required><span>0</span></label>
+                        <label class="cc-chip"><input type="radio" name="ig-accounts" value="1"><span>1</span></label>
+                        <label class="cc-chip"><input type="radio" name="ig-accounts" value="2"><span>2</span></label>
+                        <label class="cc-chip"><input type="radio" name="ig-accounts" value="3"><span>3</span></label>
+                        <label class="cc-chip"><input type="radio" name="ig-accounts" value="More than 3"><span>More than 3</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <fieldset class="cc-field" id="borrow-wrap" data-req hidden>
+                    <legend class="cc-legend">That phone is pretty full. Could you borrow another iPhone to post from?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="borrow" value="Yes"><span>Yes</span></label>
+                        <label class="cc-chip"><input type="radio" name="borrow" value="No"><span>No</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+                <fieldset class="cc-field" id="buy-wrap" data-req hidden>
+                    <legend class="cc-legend">Would you be willing to get a cheaper iPhone to post from?</legend>
+                    <div class="cc-chips row">
+                        <label class="cc-chip"><input type="radio" name="buy" value="Yes"><span>Yes</span></label>
+                        <label class="cc-chip"><input type="radio" name="buy" value="No"><span>No</span></label>
+                    </div>
+                    <p class="cc-error">Pick one.</p>
+                </fieldset>
+            </section>
+
+            <section class="cc-card" aria-labelledby="s9">
+                <h2 id="s9"><span class="cc-num">9</span>The basics</h2>
+                <p class="cc-help">Please read these and tick each one.</p>
+                <div class="cc-field" data-req>
+                    <label class="cc-check"><input type="checkbox" name="adult-us" required><span><strong>I'm 18 or older and I live in the US.</strong></span></label>
+                    <label class="cc-check"><input type="checkbox" name="new-accounts" required><span><strong>I'll post from a new TikTok and a new Instagram account made just for GymCrush.</strong></span></label>
+                    <p class="cc-note cc-tick-note">I will give you easy instructions of what you need to do to warm up the accounts for the first few days (posting on day 1 of a new account almost always results in a shadowban and no views!)</p>
+                    <label class="cc-check"><input type="checkbox" name="pay-rule" required><span><strong>I understand how pay works.</strong> Each post pays $10 once it passes 1,000 views within 15 days. Every video goes on TikTok and Instagram, so that's up to $20 a video and $600 for 30 videos. On top of that, each video earns one bonus based on its best post.</span></label>
+                    <div class="cc-pay">
+                        Bonus per video, from its best post within 15 days:
+                        <table>
+                            <tr><td>10K views</td><td>$15</td></tr>
+                            <tr><td>50K views</td><td>$52.50</td></tr>
+                            <tr><td>100K views</td><td>$100</td></tr>
+                            <tr><td>500K views</td><td>$400</td></tr>
+                            <tr><td>1M views</td><td>$750</td></tr>
+                        </table>
+                    </div>
+                    <p class="cc-error">Tick all three to continue.</p>
+                </div>
+            </section>
+
+            <div class="cc-submit">
+                <button type="submit" class="cc-btn" id="cc-submit">Pick a time for our call</button>
+                <p class="cc-fine" id="fine-book">Next you'll choose a 15-minute slot, shown in your own time zone. I keep your answers so I can read them before we talk, and only use them for this campaign.</p>
+                <p class="cc-fine" id="fine-send" hidden>I keep your answers so I can get back to you, and only use them for this campaign.</p>
+                <p class="cc-note cc-stop" id="send-failed" hidden>Something went wrong sending your answers. Please try again, or message me on Sideshift.</p>
+            </div>
+            </div>
+        </form>
+
+        <section class="cc-card cc-done" id="cc-done" hidden tabindex="-1" aria-labelledby="done-title">
+            <h2 id="done-title">Great, thank you!</h2>
+            <p class="cc-text">No need to book a call right now. Before I can onboard you, we first need to find a way for you to post from a clean phone. I'll message you on Sideshift so we can figure it out together.</p>
+        </section>
+    </main>
+
+    <footer>
+        <div class="footer-copyright">&copy; 2026 GymCrush</div>
+        <div class="footer-links">
+            <a href="index.html">Home</a>
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+        </div>
+    </footer>
+
+    <script src="creator-call.js"></script>
+</body>
+</html>
